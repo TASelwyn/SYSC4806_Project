@@ -1,6 +1,5 @@
 package tech.selwyn.sysc4806project.service;
 
-import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -12,7 +11,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-@CacheConfig(cacheManager = "caffeineCacheManager")
 public class CatalogService {
     private final BookRepository bookRepository;
 
