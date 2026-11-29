@@ -31,6 +31,7 @@ public class CatalogService {
     /**
      * Returns a book by its ID
      */
+    @Cacheable(value = "bookDetails", unless = "#result == null")
     public Optional<Book> getBookById(UUID id) {
         return bookRepository.findById(id);
     }
