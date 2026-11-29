@@ -1,5 +1,6 @@
 
 package tech.selwyn.sysc4806project.repository;
+import org.springframework.cache.annotation.Caching;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import tech.selwyn.sysc4806project.model.Book;
@@ -73,6 +74,9 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
         SET b.stockQuantity = b.stockQuantity - :quantity
         WHERE b.id = :id AND b.stockQuantity >= :quantity
     """)
-    @CacheEvict(value = "books", key = "#p0")
+    @Caching(evict = {
+            @CacheEvict(value = "bookDetails", key = "#p0"),
+            @CacheEvict(value = "books", allEntries = true)
+    })
     int decrementStock(@Param("id") UUID id, @Param("quantity") int quantity);
 }
