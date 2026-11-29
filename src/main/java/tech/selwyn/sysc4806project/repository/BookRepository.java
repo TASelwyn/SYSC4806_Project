@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.cache.annotation.CacheEvict;
 import java.util.UUID;
 
 import java.util.List;
@@ -72,5 +73,6 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
         SET b.stockQuantity = b.stockQuantity - :quantity
         WHERE b.id = :id AND b.stockQuantity >= :quantity
     """)
+    @CacheEvict(value = "books", key = "#p0")
     int decrementStock(@Param("id") UUID id, @Param("quantity") int quantity);
 }

@@ -2,6 +2,7 @@ package tech.selwyn.sysc4806project.service;
 
 import tech.selwyn.sysc4806project.repository.BookRepository;
 import tech.selwyn.sysc4806project.model.Book;
+import org.springframework.cache.annotation.Cacheable;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -27,6 +28,7 @@ public class CatalogService {
     /**
      * Returns a book by its ID
      */
+    @Cacheable(value = "books", key = "#id")
     public Optional<Book> getBookById(UUID id) {
         return bookRepository.findById(id);
     }
