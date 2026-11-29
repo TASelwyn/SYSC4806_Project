@@ -15,6 +15,9 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import org.springframework.cache.CacheManager;
+import org.springframework.beans.factory.annotation.Qualifier;
+
 /**
  * Integration tests for the full search-and-display flow:
  * HTTP request -> BookController -> CatalogService -> BookRepository -> H2 database -> Thymeleaf page.
@@ -31,6 +34,10 @@ class BookSearchIntegrationTest {
 
     private Book hobbit;
 
+    @Autowired
+    @Qualifier("caffeineCacheManager")
+    private CacheManager cacheManager;
+
     private static Book book(String isbn, String title, String author, String price, int stock) {
         return Book.builder()
                 .isbn(isbn).title(title).author(author).publisher("Test Publisher")
@@ -41,6 +48,7 @@ class BookSearchIntegrationTest {
     @BeforeEach
     void setUp() {
         // Start every test with the same three books in the database
+        cacheManager.getCache("books").clear();
         bookRepository.deleteAll();
         hobbit = bookRepository.save(book("9780261103573", "The Hobbit", "J.R.R. Tolkien", "15.99", 3));
         bookRepository.save(book("9780261102385", "The Lord of the Rings", "J.R.R. Tolkien", "29.99", 0));
