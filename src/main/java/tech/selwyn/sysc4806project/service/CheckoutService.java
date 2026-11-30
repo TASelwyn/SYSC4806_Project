@@ -8,13 +8,17 @@ import org.springframework.web.server.ResponseStatusException;
 
 import tech.selwyn.sysc4806project.dto.OrderDto;
 import tech.selwyn.sysc4806project.dto.StockIssueDto;
+
 import tech.selwyn.sysc4806project.model.Cart;
 import tech.selwyn.sysc4806project.model.CartItem;
 import tech.selwyn.sysc4806project.model.Order;
 import tech.selwyn.sysc4806project.model.OrderItem;
+
 import tech.selwyn.sysc4806project.repository.BookRepository;
 import tech.selwyn.sysc4806project.repository.CartRepository;
 import tech.selwyn.sysc4806project.repository.OrderRepository;
+
+import tech.selwyn.sysc4806project.cache.BookCacheInvalidator;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,6 +35,7 @@ public class CheckoutService {
     private final CartRepository cartRepo;
     private final BookRepository bookRepo;
     private final OrderRepository orderRepo;
+    private final BookCacheInvalidator bookCache;
 
     @Transactional(readOnly = true)
     public List<StockIssueDto> validate(UUID userId) {
@@ -66,6 +71,7 @@ public class CheckoutService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Not enough stock for " + item.getBook().getTitle());
             }
+            bookCache.evictBook(item.getBook().getId());
             order.getItems().add(OrderItem.fromCartItem(order, item));
         }
 

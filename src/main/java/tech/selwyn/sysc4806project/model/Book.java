@@ -1,6 +1,8 @@
 package tech.selwyn.sysc4806project.model;
 
 import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.math.BigDecimal;
 import lombok.*;
 import java.util.UUID;
