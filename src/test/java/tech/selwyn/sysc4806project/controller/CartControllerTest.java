@@ -1,5 +1,9 @@
 package tech.selwyn.sysc4806project.controller;
 
+import org.springframework.context.annotation.Import;
+import tech.selwyn.sysc4806project.security.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -29,6 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * so these tests don't need the database.
  */
 @WebMvcTest(CartController.class)
+@Import(SecurityConfig.class) // use our real security rules
+@WithMockUser // these endpoints need a logged-in user
 class CartControllerTest {
 
     @Autowired
@@ -91,7 +97,7 @@ class CartControllerTest {
     void patchSetsBookQuantity() throws Exception {
         when(cartService.updateItem(userId, new UpdateCartRequestDto(hobbitBookId, 2))).thenReturn(cartWithHobbit);
 
-        mockMvc.perform(patch(url)
+        mockMvc.perform(patch(url).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "bookId": "ec1efac6-f64c-42d9-916e-a1bff9471cc2", "quantity": 2 }
@@ -107,7 +113,7 @@ class CartControllerTest {
     void patchWithZeroQuantityRemovesBook() throws Exception {
         when(cartService.updateItem(userId, new UpdateCartRequestDto(hobbitBookId, 0))).thenReturn(emptyCart);
 
-        mockMvc.perform(patch(url)
+        mockMvc.perform(patch(url).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "bookId": "ec1efac6-f64c-42d9-916e-a1bff9471cc2", "quantity": 0 }
@@ -118,7 +124,7 @@ class CartControllerTest {
 
     @Test
     void patchWithNegativeQuantityReturnsBadRequest() throws Exception {
-        mockMvc.perform(patch(url)
+        mockMvc.perform(patch(url).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "bookId": "ec1efac6-f64c-42d9-916e-a1bff9471cc2", "quantity": -1 }
@@ -135,7 +141,7 @@ class CartControllerTest {
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
 
         // This book id is purposefully not anywhere else.
-        mockMvc.perform(patch(url)
+        mockMvc.perform(patch(url).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "bookId": "e2d62df8-df10-438b-9e66-e95adce50d29", "quantity": 1 }
@@ -148,7 +154,7 @@ class CartControllerTest {
         when(cartService.updateItem(any(), any()))
                 .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Only 3 in stock"));
 
-        mockMvc.perform(patch(url)
+        mockMvc.perform(patch(url).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "bookId": "ec1efac6-f64c-42d9-916e-a1bff9471cc2", "quantity": 50 }
@@ -162,7 +168,7 @@ class CartControllerTest {
     void deleteExistingCartReturnsOkayNoContent() throws Exception {
         when(cartService.deleteByUserId(userId)).thenReturn(true);
 
-        mockMvc.perform(delete(url))
+        mockMvc.perform(delete(url).with(csrf()))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 

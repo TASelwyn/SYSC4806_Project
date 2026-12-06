@@ -1,5 +1,9 @@
 package tech.selwyn.sysc4806project.controller;
 
+import org.springframework.context.annotation.Import;
+import tech.selwyn.sysc4806project.security.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -28,6 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Only the web layer is started; CheckoutService is a Mockito mock.
  */
 @WebMvcTest(CheckoutController.class)
+@Import(SecurityConfig.class) // use our real security rules
+@WithMockUser // these endpoints need a logged-in user
 class CheckoutControllerTest {
 
     @Autowired
@@ -77,7 +83,7 @@ class CheckoutControllerTest {
     void checkoutReturnsCreatedOrder() throws Exception {
         when(checkoutService.checkout(userId)).thenReturn(hobbitOrder);
 
-        mockMvc.perform(post("/api/checkout/" + userId))
+        mockMvc.perform(post("/api/checkout/" + userId).with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/orders/" + userId + "/" + orderId))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -97,7 +103,7 @@ class CheckoutControllerTest {
         when(checkoutService.checkout(userId))
                 .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cart is empty"));
 
-        mockMvc.perform(post("/api/checkout/" + userId))
+        mockMvc.perform(post("/api/checkout/" + userId).with(csrf()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -106,13 +112,13 @@ class CheckoutControllerTest {
         when(checkoutService.checkout(userId))
                 .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Only 3 left of The Hobbit (you asked for 5)"));
 
-        mockMvc.perform(post("/api/checkout/" + userId))
+        mockMvc.perform(post("/api/checkout/" + userId).with(csrf()))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void checkoutWithInvalidUuidReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/checkout/not-a-uuid"))
+        mockMvc.perform(post("/api/checkout/not-a-uuid").with(csrf()))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(checkoutService);

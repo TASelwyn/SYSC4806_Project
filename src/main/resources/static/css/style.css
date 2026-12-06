@@ -35,9 +35,14 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f7f7f5; color
 
 .book-detail img { max-width: 220px; border-radius: 6px; }
 
-.user-toggle { display: flex; align-items: center; gap: 6px; color: #fff; font-size: .9rem; }
+.user-menu { display: flex; align-items: center; gap: 10px; color: #fff; font-size: .9rem; }
 
-.user-toggle select { padding: 4px 8px; border-radius: 4px; }
+.logout-form { margin: 0; }
+
+.logout-form button { padding: 4px 10px; border: 1px solid #fff; border-radius: 4px;
+    background: transparent; color: #fff; cursor: pointer; }
+
+.login-link { font-size: .9rem; }
 
 .cart-icon {
     display: flex;
@@ -52,3 +57,18 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f7f7f5; color
     width: 24px;
     height: 24px;
 }
+
+/* Login page */
+.login-card { max-width: 360px; margin: 40px auto; background: #fff; border: 1px solid #ddd;
+    border-radius: 8px; padding: 24px; }
+
+.login-card h1 { margin-top: 0; }
+
+.login-form { display: flex; flex-direction: column; gap: 8px; }
+
+.login-form input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; }
+
+.login-form button { margin-top: 8px; padding: 10px; border: 0; border-radius: 4px;
+    background: #ff9900; font-weight: 600; cursor: pointer; }
+
+.login-error { background: #fdecea; color: #b3261e; padding: 8px 10px; border-radius: 4px; }

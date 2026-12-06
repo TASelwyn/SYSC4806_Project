@@ -14,6 +14,7 @@ src/main/
          - exception/       # REST Exception handler
          - model/           # ORM Entity mappings
          - repository/      # ORM Repos Interfaces (to talk to db)
+         - security/        # Spring Security: login, logged-in user
          - service/         # Application Logic
    - resources/             # Program Setup
      - db/                  # Database Seed
@@ -39,21 +40,39 @@ Build & Run the application
 ./mvnw spring-boot:run
 ```
 
+## Logging in
+Browsing and searching books works without an account. The cart, checkout and
+order pages need you to log in at `/login` with your **email** and **password**.
+
+Sample accounts (all use the password `password123`):
+
+| Email              | Name   | Role  |
+|--------------------|--------|-------|
+| `admin@amazin.com` | Olivia | Admin |
+| `alice@amazin.com` | Alice  | User  |
+| `bob@amazin.com`   | Bob    | User  |
+| `carol@amazin.com` | Carol  | User  |
+
+Passwords are stored as BCrypt hashes (`src/main/resources/db/seed-users.sql`), never as plain text.
+Logged-out requests to `/api/**` return `401 Unauthorized`; pages like `/cart` redirect to the login page.
+
 
 ## Project Status
-Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 2026-11-26.
+Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 2026-12-06.
 
 ### Todo
 | Issue | Task                 | Assignee      |
 |-------|----------------------|---------------|
-| #50   | Recommended Books    | initishgrover |
 | #51   | Recommended Books UI | Kemal-Sogut   |
 | #52   | Admin page           | TASelwyn      |
 | #54   | Admin page UI        | CamGreer      |
 | #56   | Orders UI            | SamTouma8     |
 
 ### In Progress
-Nothing currently in progress.
+| Issue | Task                                   | Assignee      |
+|-------|----------------------------------------|---------------|
+| #50   | Recommended Books                      | initishgrover |
+| #65   | Login page (replaces the user toggle)  | initishgrover |
 
 ### Done
 (Sorted by issue ID, not completion milestone or workload)
