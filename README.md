@@ -71,7 +71,6 @@ Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 
 ### In Progress
 | Issue | Task                                   | Assignee      |
 |-------|----------------------------------------|---------------|
-| #50   | Recommended Books                      | initishgrover |
 | #65   | Login page (replaces the user toggle)  | initishgrover |
 
 ### Done
@@ -98,6 +97,7 @@ Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 
 | #45   | Order Confirmation and Thank You Page                    | SamTouma8     | #46 |
 | #48   | Shopping cart UI                                         | CamGreer      | #42 |
 | #49   | Book Catalog Service                                     | CamGreer      | #24 |
+| #50   | Recommended Books (Jaccard similarity backend)           | initishgrover |     |
 
 ## Authors
 - Thomas Selwyn (101183163)
