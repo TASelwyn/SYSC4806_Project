@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Amazin Bookstore</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/security :: meta}"></th:block>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -14,7 +15,7 @@
     <div th:replace="~{fragments/books :: grid(${books})}"></div>
     <a th:href="@{/books}">Browse all books →</a>
 </main>
-<script th:src="@{/js/user-toggle.js}" defer></script>
+<script th:src="@{/js/current-user.js}" defer></script>
 <script th:src="@{/js/cart.js}" defer></script>
 </body>
 </html>

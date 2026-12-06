@@ -1,5 +1,9 @@
 package tech.selwyn.sysc4806project.controller;
 
+import org.springframework.context.annotation.Import;
+import tech.selwyn.sysc4806project.security.SecurityConfig;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -22,6 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(RecommendationController.class)
+@Import(SecurityConfig.class) // use our real security rules
+@WithMockUser // these endpoints need a logged-in user
 class RecommendationControllerTest {
 
     @Autowired
@@ -95,5 +101,14 @@ class RecommendationControllerTest {
     void invalidUuidIsBadRequest() throws Exception {
         mockMvc.perform(get("/api/users/not-a-uuid/recommendations"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void loggedOutUserGets401() throws Exception {
+        mockMvc.perform(get("/api/users/{id}/recommendations", alice))
+                .andExpect(status().isUnauthorized());
+
+        verify(recommendationService, never()).recommendFor(any(), anyInt());
     }
 }

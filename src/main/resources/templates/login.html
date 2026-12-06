@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in | Amazin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/security :: meta}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <section class="login-card">
+        <h1>Log in</h1>
+
+        <!-- Spring Security redirects to /login?error after a wrong email or password -->
+        <p th:if="${param.error}" class="login-error" role="alert">
+            Wrong email or password. Please try again.
+        </p>
+
+        <!-- th:action makes Thymeleaf add the hidden CSRF token Spring Security requires -->
+        <form th:action="@{/login}" method="post" class="login-form">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autofocus
+                   autocomplete="username" placeholder="alice@amazin.com">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required
+                   autocomplete="current-password">
+
+            <button type="submit">Log in</button>
+        </form>
+    </section>
+</main>
+
+<script th:src="@{/js/current-user.js}" defer></script>
+<script th:src="@{/js/cart.js}" defer></script>
+</body>
+</html>

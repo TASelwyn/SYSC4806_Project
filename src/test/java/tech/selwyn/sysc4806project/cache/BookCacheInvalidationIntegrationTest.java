@@ -1,5 +1,7 @@
 package tech.selwyn.sysc4806project.cache;
 
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser // cart/checkout/user APIs need a logged-in user
 class BookCacheInvalidationIntegrationTest {
 
     @Autowired
@@ -106,11 +109,11 @@ class BookCacheInvalidationIntegrationTest {
     void checkoutEvictsTheBookAndTheCatalogueSoTheNewStockIsShown() throws Exception {
         fillBothCaches();
 
-        mockMvc.perform(patch("/api/cart/" + alice)
+        mockMvc.perform(patch("/api/cart/" + alice).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ \"bookId\": \"" + hobbit.getId() + "\", \"quantity\": 2 }"))
                 .andExpect(status().isOk());
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated());
 
         assertNull(details.get(hobbit.getId()), "checkout must evict the book");
@@ -124,7 +127,7 @@ class BookCacheInvalidationIntegrationTest {
     void failedCheckoutKeepsTheCache() throws Exception {
         fillBothCaches();
 
-        mockMvc.perform(patch("/api/cart/" + alice)
+        mockMvc.perform(patch("/api/cart/" + alice).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ \"bookId\": \"" + hobbit.getId() + "\", \"quantity\": 3 }"))
                 .andExpect(status().isOk());
@@ -134,7 +137,7 @@ class BookCacheInvalidationIntegrationTest {
         catalogue.clear();
         fillBothCaches();
 
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isConflict());
 
         assertNotNull(details.get(hobbit.getId()), "stock didn't change, so keep the entry");

@@ -7,7 +7,8 @@
         const userId = window.Amazin?.getCurrentUserId();
 
         if (!userId) {
-            cartLink.href = "#";
+            // Guests are sent to the login page; after logging in they come back here
+            cartLink.href = "/login";
             return;
         }
 
@@ -36,7 +37,7 @@
         const bookId = addButton.dataset.bookId;
 
         if (!userId) {
-            message.textContent = "Please Select a User First";
+            message.textContent = "Please log in to add books to your cart";
             return;
         }
 
@@ -115,7 +116,7 @@ if (cartItemsContainer) {
         console.log("Loading Cart for User: ", userId)
 
         if (!userId) {
-            showMessage("Please select a user first.", true);
+            showMessage("Please log in first.", true);
             return;
         }
 
@@ -248,7 +249,7 @@ if (cartItemsContainer) {
         const userId = getCurrentUserId();
 
         if (!userId) {
-            showMessage("Please select a user first.", true);
+            showMessage("Please log in first.", true);
             return;
         }
 
@@ -314,7 +315,7 @@ if (cartItemsContainer) {
             const userId = getCurrentUserId();
 
             if (!userId) {
-                showMessage("Please select a user first.", true);
+                showMessage("Please log in first.", true);
                 return;
             }
 

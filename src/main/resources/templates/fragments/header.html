@@ -6,12 +6,15 @@
     <nav>
         <a th:href="@{/books}">All books</a>
     </nav>
-    <label class="user-toggle">
-        <span>Logged in as</span>
-        <select id="user-select">
-            <option value="">Guest</option>
-        </select>
-    </label>
+    <!-- Logged in: greeting + logout. th:action adds the CSRF token Spring Security needs. -->
+    <div class="user-menu" th:if="${currentUser != null}">
+        <span>Hi, <strong th:text="${currentUser.firstName}">Alice</strong></span>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit">Log out</button>
+        </form>
+    </div>
+    <!-- Logged out -->
+    <a th:unless="${currentUser != null}" th:href="@{/login}" class="login-link">Log in</a>
     <form th:action="@{/books/search}" method="get" class="search-form">
         <input type="text" name="q" th:value="${query}" placeholder="Search title or author">
         <button type="submit">Search</button>

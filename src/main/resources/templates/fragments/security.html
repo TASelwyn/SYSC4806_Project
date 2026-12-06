@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<!--
+  Included in every page's <head>. Gives the page's JavaScript:
+  - the CSRF token Spring Security requires on POST/PATCH/DELETE requests
+  - the logged-in user's id (empty when nobody is logged in)
+  js/current-user.js reads these tags.
+-->
+<th:block th:fragment="meta">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <meta name="amazin-user-id" th:content="${currentUser?.id}">
+</th:block>
+</head>
+</html>

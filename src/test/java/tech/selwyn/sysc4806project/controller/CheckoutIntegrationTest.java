@@ -1,5 +1,7 @@
 package tech.selwyn.sysc4806project.controller;
 
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser // cart/checkout/user APIs need a logged-in user
 class CheckoutIntegrationTest {
 
     @Autowired
@@ -72,7 +75,7 @@ class CheckoutIntegrationTest {
     }
 
     private void putInCart(UUID userId, Book book, int quantity) throws Exception {
-        mockMvc.perform(patch("/api/cart/" + userId)
+        mockMvc.perform(patch("/api/cart/" + userId).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ \"bookId\": \"" + book.getId() + "\", \"quantity\": " + quantity + " }"))
                 .andExpect(status().isOk());
@@ -91,7 +94,7 @@ class CheckoutIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", empty()));
 
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", startsWith("/api/orders/" + alice + "/")))
                 .andExpect(jsonPath("$.userId").value(alice.toString()))
@@ -126,7 +129,7 @@ class CheckoutIntegrationTest {
                 .andExpect(jsonPath("$[0].requested").value(3))
                 .andExpect(jsonPath("$[0].available").value(1));
 
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isConflict());
 
         assertEquals(1, stockOf(hobbit));
@@ -138,7 +141,7 @@ class CheckoutIntegrationTest {
 
     @Test
     void checkoutWithEmptyCartReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isBadRequest());
 
         assertTrue(orderRepo.findAll().isEmpty());
@@ -147,7 +150,7 @@ class CheckoutIntegrationTest {
     @Test
     void ordersKeepThePricePaidAfterPriceChanges() throws Exception {
         putInCart(alice, hobbit, 1);
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated());
 
         hobbit.setPrice(new BigDecimal("99.99"));
@@ -161,13 +164,13 @@ class CheckoutIntegrationTest {
     @Test
     void usersOnlySeeTheirOwnOrders() throws Exception {
         putInCart(alice, hobbit, 1);
-        String location = mockMvc.perform(post("/api/checkout/" + alice))
+        String location = mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getHeader("Location");
         UUID aliceOrderId = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
         putInCart(bob, orwell, 2);
-        mockMvc.perform(post("/api/checkout/" + bob))
+        mockMvc.perform(post("/api/checkout/" + bob).with(csrf()))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/orders/" + alice))
@@ -187,11 +190,11 @@ class CheckoutIntegrationTest {
     @Test
     void buyingTheLastCopiesLeavesBookOutOfStock() throws Exception {
         putInCart(alice, hobbit, 3);
-        mockMvc.perform(post("/api/checkout/" + alice))
+        mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated());
         assertEquals(0, stockOf(hobbit));
 
-        mockMvc.perform(patch("/api/cart/" + bob)
+        mockMvc.perform(patch("/api/cart/" + bob).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ \"bookId\": \"" + hobbit.getId() + "\", \"quantity\": 1 }"))
                 .andExpect(status().isConflict());
