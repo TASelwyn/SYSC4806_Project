@@ -83,13 +83,26 @@ public class CheckoutService {
     }
 
     /**
-     * All of a user's orders
+     * Retrieves a user's past orders, newest first,
+     * including purchased books, quantities, and prices.
+     *
+     * @param userId ID of the user
+     * @return List of previous orders with order details
+     */
+    @Transactional(readOnly = true)
+    public List<OrderDto> getOrderHistory(UUID userId) {
+        return orderRepo.findByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(OrderDto::from)
+                .toList();
+    }
+
+    /**
+     * Preserves compatibility with existing order endpoints.
      */
     @Transactional(readOnly = true)
     public List<OrderDto> getOrders(UUID userId) {
-        return orderRepo.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(OrderDto::from)
-                .toList();
+        return getOrderHistory(userId);
     }
 
     /**
