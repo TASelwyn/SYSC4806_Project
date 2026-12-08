@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Books | Amazin</title>
+
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script th:src="@/js/admin.js}" defer></script>
+</head>
+<body>
+
+<!Aamazin header here (for later)>
+
+<main class="admin-container">
+
+    <div class="admin-heading">
+        <div>
+            <h1>Manage Books</h1>
+            <p>View and manage books in the Amazin catalog.</p>
+        </div>
+    </div>
+
+    <section class="book-management">
+
+        <div class="management-toolbar">
+            <h2>Book Catalog</h2>
+
+            <input
+                type="text"
+                id="bookSearch"
+                placeholder="Search by title, author, or ISBN..."
+                aria-label="Search books">
+        </div>
+
+        <div class="table-container">
+            <table id="bookTable">
+
+                <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="book : ${books}"
+                        class="book-row">
+                        <td>
+                            <div class="book-info">
+                                <img
+                                    th:src="${book.imageUrl}"
+                                    alt="Book cover"
+                                    class="book-cover">
+
+                                <span th:text="${book.title}">
+                                    Book Title
+                                </span>
+                            </div>
+                        </td>
+
+                        <td th:text="${book.author}">Author</td>
+                        <td th:text="${book.isbn}">ISBN</td>
+                        <td th:text="${'$' + book.price}">$0.00</td>
+                        <td th:text="${book.stockQuantity}">0
+                        <td>
+                            <form
+                                th:action="@{/admin/books/{id}/delete(id=${book.id})}"
+                                method="post"
+                                class="delete-form">
+
+                                <button
+                                    type="submit"
+                                    class="delete-button"
+                                    th:attr="data-book-title=${book.title}">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(books)}">
+                        <td colspan="6" class="empty-message">
+                        No books found in the catalog.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>
