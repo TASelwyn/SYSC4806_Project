@@ -58,6 +58,36 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f7f7f5; color
     height: 24px;
 }
 
+.site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+    font-size: .95rem;
+}
+
+.site-header nav a:hover {
+    color: #ff9900;
+}
+
+.site-header .admin-link {
+    padding: 7px 13px;
+    border-radius: 5px;
+    background: #ff9900;
+    color: #232f3e;
+    font-weight: 600;
+    transition: background .2s ease;
+}
+
+.site-header .admin-link:hover {
+    background: #e68a00;
+    color: #232f3e;
+}
+
 /* Login page */
 .login-card { max-width: 360px; margin: 40px auto; background: #fff; border: 1px solid #ddd;
     border-radius: 8px; padding: 24px; }

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <header th:fragment="header" class="site-header">
     <a th:href="@{/}" class="logo">Amazin</a>
@@ -12,13 +13,21 @@
         <form th:action="@{/logout}" method="post" class="logout-form">
             <button type="submit">Log out</button>
         </form>
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/admin/books}"
+           class="admin-link">
+            Admin
+        </a>
     </div>
+
     <!-- Logged out -->
     <a th:unless="${currentUser != null}" th:href="@{/login}" class="login-link">Log in</a>
     <form th:action="@{/books/search}" method="get" class="search-form">
         <input type="text" name="q" th:value="${query}" placeholder="Search title or author">
         <button type="submit">Search</button>
     </form>
+
     <a id="cart-link" href="#" class="cart-icon" aria-label="My Cart" title="My Cart">
         <svg xmlns="http://www.w3.org/2000/svg"
              width="24"

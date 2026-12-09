@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Books | Amazin</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <script th:src="@{/js/admin.js}" defer></script>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="admin-container">
+
+    <div class="admin-heading">
+        <div>
+            <h1>Manage Books</h1>
+            <p>View and manage books in the Amazin catalog.</p>
+        </div>
+    </div>
+
+    <section class="book-management create-section">
+
+        <h2>Add New Book</h2>
+
+        <form id="createBookForm" class="book-form">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="isbn">ISBN</label>
+                    <input type="text" id="isbn" name="isbn" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="author">Author</label>
+                    <input type="text" id="author" name="author" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="publisher">Publisher</label>
+                    <input type="text" id="publisher" name="publisher">
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price ($)</label>
+                    <input type="number" id="price" name="price"
+                           min="0" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockQuantity">Stock Quantity</label>
+                    <input type="number" id="stockQuantity"
+                           name="stockQuantity" min="0" step="1" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="imageUrl">Image URL</label>
+                    <input type="url" id="imageUrl" name="imageUrl">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description"
+                              rows="4"></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-button">
+                Add Book
+            </button>
+
+        </form>
+
+        <p id="createMessage" class="status-message"></p>
+
+    </section>
+
+    <section class="book-management">
+
+        <div class="management-toolbar">
+            <h2>Book Catalog</h2>
+
+            <input
+                    type="text"
+                    id="bookSearch"
+                    placeholder="Search by title, author, or ISBN..."
+                    aria-label="Search books">
+        </div>
+
+        <div class="table-container">
+            <table id="bookTable">
+
+                <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Price ($)</th>
+                    <th>Stock</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="book : ${books}"
+                    class="book-row">
+
+                    <td>
+                        <div class="book-info">
+                            <img
+                                    th:src="${book.imageUrl}"
+                                    alt="Book cover"
+                                    class="book-cover">
+
+                            <span th:text="${book.title}">
+                                    Book Title
+                                </span>
+                        </div>
+                    </td>
+
+                    <td th:text="${book.author}">Author</td>
+                    <td th:text="${book.isbn}">ISBN</td>
+
+                    <td>
+                        <input
+                                type="number"
+                                class="edit-price"
+                                th:value="${book.price}"
+                                min="0"
+                                step="0.01">
+                    </td>
+
+                    <td>
+                        <input
+                                type="number"
+                                class="edit-stock"
+                                th:value="${book.stockQuantity}"
+                                min="0"
+                                step="1">
+                    </td>
+
+                    <td class="action-buttons">
+
+                        <button
+                                type="button"
+                                class="edit-button"
+                                th:attr="data-book-id=${book.id}">
+                            Save
+                        </button>
+
+                        <button
+                                type="button"
+                                class="delete-button"
+                                th:attr="data-book-id=${book.id},
+                                         data-book-title=${book.title}">
+                            Delete
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(books)}">
+                    <td colspan="6" class="empty-message">
+                        No books found in the catalog.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
