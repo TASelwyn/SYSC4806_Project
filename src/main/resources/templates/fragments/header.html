@@ -4,9 +4,16 @@
 <body>
 <header th:fragment="header" class="site-header">
     <a th:href="@{/}" class="logo">Amazin</a>
+
     <nav>
         <a th:href="@{/books}">All books</a>
+
+        <a th:if="${currentUser != null}"
+           th:href="@{/my-orders}">
+            My Orders
+        </a>
     </nav>
+
     <!-- Logged in: greeting + logout. th:action adds the CSRF token Spring Security needs. -->
     <div class="user-menu" th:if="${currentUser != null}">
         <span>Hi, <strong th:text="${currentUser.firstName}">Alice</strong></span>

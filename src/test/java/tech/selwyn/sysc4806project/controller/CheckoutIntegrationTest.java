@@ -14,6 +14,11 @@ import tech.selwyn.sysc4806project.model.Book;
 import tech.selwyn.sysc4806project.repository.BookRepository;
 import tech.selwyn.sysc4806project.repository.CartRepository;
 import tech.selwyn.sysc4806project.repository.OrderRepository;
+import tech.selwyn.sysc4806project.model.User;
+import tech.selwyn.sysc4806project.model.RoleType;
+import tech.selwyn.sysc4806project.security.AmazinUserDetails;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -56,6 +61,19 @@ class CheckoutIntegrationTest {
                 .build();
     }
 
+    private AmazinUserDetails principalFor(UUID userId) {
+        User account = new User();
+
+        account.setId(userId);
+        account.setFirstName("Test");
+        account.setLastName("Customer");
+        account.setEmail("test-" + userId + "@amazin.com");
+        account.setPassword("unused");
+        account.setRole(RoleType.ROLE_USER);
+
+        return new AmazinUserDetails(account);
+    }
+
     @BeforeEach
     void setUp() {
         cleanDatabase();
@@ -85,6 +103,7 @@ class CheckoutIntegrationTest {
         return bookRepo.findById(book.getId()).orElseThrow().getStockQuantity();
     }
 
+
     @Test
     void checkoutReducesStockEmptiesCartAndStoresOrderUnderUser() throws Exception {
         putInCart(alice, hobbit, 2);
@@ -108,11 +127,15 @@ class CheckoutIntegrationTest {
                 .andExpect(jsonPath("$.items", empty()));
 
         assertEquals(1, orderRepo.findByUserIdOrderByCreatedAtDesc(alice).size());
-        mockMvc.perform(get("/api/orders/" + alice))
+
+        mockMvc.perform(get("/api/orders/" + alice)
+                        .with(user(principalFor(alice))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].items[*].title", containsInAnyOrder("The Hobbit", "1984")));
+                .andExpect(jsonPath("$[0].items[*].title",
+                        containsInAnyOrder("The Hobbit", "1984")));
     }
+
 
     @Test
     void checkoutWithTooLittleStockChangesNothing() throws Exception {
@@ -150,13 +173,15 @@ class CheckoutIntegrationTest {
     @Test
     void ordersKeepThePricePaidAfterPriceChanges() throws Exception {
         putInCart(alice, hobbit, 1);
+
         mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated());
 
         hobbit.setPrice(new BigDecimal("99.99"));
         bookRepo.save(hobbit);
 
-        mockMvc.perform(get("/api/orders/" + alice))
+        mockMvc.perform(get("/api/orders/" + alice)
+                        .with(user(principalFor(alice))))
                 .andExpect(jsonPath("$[0].items[0].unitPrice").value(15.99))
                 .andExpect(jsonPath("$[0].total").value(15.99));
     }
@@ -164,26 +189,40 @@ class CheckoutIntegrationTest {
     @Test
     void usersOnlySeeTheirOwnOrders() throws Exception {
         putInCart(alice, hobbit, 1);
+
         String location = mockMvc.perform(post("/api/checkout/" + alice).with(csrf()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getHeader("Location");
-        UUID aliceOrderId = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
+
+        UUID aliceOrderId = UUID.fromString(
+                location.substring(location.lastIndexOf('/') + 1)
+        );
 
         putInCart(bob, orwell, 2);
+
         mockMvc.perform(post("/api/checkout/" + bob).with(csrf()))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/api/orders/" + alice))
+        // Alice retrieves her own orders.
+        mockMvc.perform(get("/api/orders/" + alice)
+                        .with(user(principalFor(alice))))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].items[0].title").value("The Hobbit"));
 
-        mockMvc.perform(get("/api/orders/" + bob))
+        // Bob retrieves his own orders.
+        mockMvc.perform(get("/api/orders/" + bob)
+                        .with(user(principalFor(bob))))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].items[0].title").value("1984"));
 
-        mockMvc.perform(get("/api/orders/" + bob + "/" + aliceOrderId))
+        // Bob cannot find Alice's order within his own history.
+        mockMvc.perform(get("/api/orders/" + bob + "/" + aliceOrderId)
+                        .with(user(principalFor(bob))))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/orders/" + alice + "/" + aliceOrderId))
+
+        // Alice can retrieve her own order.
+        mockMvc.perform(get("/api/orders/" + alice + "/" + aliceOrderId)
+                        .with(user(principalFor(alice))))
                 .andExpect(status().isOk());
     }
 

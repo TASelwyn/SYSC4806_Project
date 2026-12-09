@@ -3,6 +3,7 @@ package tech.selwyn.sysc4806project.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import tech.selwyn.sysc4806project.model.Order;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,8 +15,13 @@ import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<Order, UUID> {
     /**
-     * All orders a user has placed
+     * Retrieves all past orders for a user, newest first.
+     * Includes order items and their associated books.
+     *
+     * @param userId ID of the user
+     * @return List of previous orders
      */
+    @EntityGraph(attributePaths = {"items", "items.book"})
     List<Order> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     /**
