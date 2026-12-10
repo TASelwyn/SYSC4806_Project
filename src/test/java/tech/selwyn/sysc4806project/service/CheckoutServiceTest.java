@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tech.selwyn.sysc4806project.cache.BookCacheInvalidator;
 import tech.selwyn.sysc4806project.dto.OrderDto;
 import tech.selwyn.sysc4806project.dto.StockIssueDto;
 import tech.selwyn.sysc4806project.model.Book;
@@ -43,6 +44,9 @@ class CheckoutServiceTest {
 
     @Mock
     private OrderRepository orderRepo;
+
+    @Mock
+    private BookCacheInvalidator bookCache;
 
     @InjectMocks
     private CheckoutService checkoutService;
@@ -135,6 +139,7 @@ class CheckoutServiceTest {
         assertEquals("Only 3 left of The Hobbit (you asked for 10)", ex.getReason());
         verify(bookRepo, never()).decrementStock(any(), anyInt());
         verify(orderRepo, never()).save(any());
+        verifyNoInteractions(bookCache);
         assertEquals(1, cart.getItems().size(), "cart must be kept");
     }
 
@@ -149,6 +154,7 @@ class CheckoutServiceTest {
 
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         verify(orderRepo, never()).save(any());
+        verifyNoInteractions(bookCache);
     }
 
     @Test
@@ -164,6 +170,8 @@ class CheckoutServiceTest {
 
         verify(bookRepo).decrementStock(hobbit.getId(), 2);
         verify(bookRepo).decrementStock(orwell.getId(), 1);
+        verify(bookCache).evictBook(hobbit.getId());
+        verify(bookCache).evictBook(orwell.getId());
 
 
         ArgumentCaptor<Order> saved = ArgumentCaptor.forClass(Order.class);

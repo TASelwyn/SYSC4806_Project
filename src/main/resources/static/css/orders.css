@@ -1,0 +1,189 @@
+
+/*
+ * My Orders page styling.
+ * Displays previous purchases and order summaries.
+ */
+
+[hidden] {
+    display: none !important;
+}
+
+/* Main page */
+.orders-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 24px;
+}
+
+.orders-header {
+    margin-bottom: 30px;
+}
+
+.orders-header h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #222;
+}
+
+.orders-header p {
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Order history list */
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Individual order card */
+.order-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Order number and purchase date */
+.order-card-header {
+    background: #f5f5f5;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.order-card-header h2 {
+    font-size: 1.1rem;
+    margin: 0 0 8px;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+.order-date {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Purchased books */
+.order-items {
+    padding: 0 24px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.order-item h3 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+    color: #222;
+}
+
+.order-item p {
+    margin: 4px 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.order-item strong {
+    white-space: nowrap;
+    color: #222;
+}
+
+/* Order total */
+.order-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background: #f9f9f9;
+    border-top: 1px solid #e5e5e5;
+    font-size: 1.1rem;
+}
+
+.order-card-footer strong:last-child {
+    color: #222;
+}
+
+/* Loading and error messages */
+.orders-message {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+#orders-error {
+    background: #fff1f0;
+    border: 1px solid #f5c2c0;
+    border-radius: 8px;
+    color: #b42318;
+}
+
+/* Empty order history */
+.orders-empty {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 60px 24px;
+    text-align: center;
+}
+
+.orders-empty h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.orders-empty p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Browse Books button */
+.browse-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #222;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.browse-button:hover {
+    background: #444;
+    color: #fff;
+}
+
+/* Responsive layout */
+@media (max-width: 650px) {
+    .orders-container {
+        margin: 24px auto;
+        padding: 0 15px;
+    }
+
+    .order-card-header,
+    .order-items,
+    .order-card-footer {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .order-item {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .orders-header h1 {
+        font-size: 1.6rem;
+    }
+}

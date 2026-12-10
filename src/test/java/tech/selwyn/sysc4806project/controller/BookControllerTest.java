@@ -1,5 +1,7 @@
 package tech.selwyn.sysc4806project.controller;
 
+import org.springframework.context.annotation.Import;
+import tech.selwyn.sysc4806project.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * so these tests don't need the database.
  */
 @WebMvcTest(BookController.class)
+@Import(SecurityConfig.class) // use our real security rules
 class BookControllerTest {
 
     @Autowired

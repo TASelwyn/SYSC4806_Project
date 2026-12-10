@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  "Suggested for you" section. Only rendered for logged-in users.
+  It starts hidden; js/recommendations.js loads the books and then shows it.
+  The page must also include js/current-user.js (gives the script the user's id).
+-->
+<th:block th:fragment="section">
+    <section th:if="${currentUser != null}" id="recommendations" class="recommendations"
+             aria-labelledby="recommendations-title" hidden>
+        <h2 id="recommendations-title">Suggested for you</h2>
+        <p id="recommendations-empty" hidden>
+            No suggestions yet. They appear once you've ordered books that other readers bought too.
+        </p>
+        <div id="recommendations-grid" class="book-grid"></div>
+    </section>
+    <script th:if="${currentUser != null}" th:src="@{/js/recommendations.js}" defer></script>
+</th:block>
+
+</body>
+</html>

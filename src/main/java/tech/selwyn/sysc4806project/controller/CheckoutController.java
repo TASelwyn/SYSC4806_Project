@@ -12,6 +12,11 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import tech.selwyn.sysc4806project.security.AmazinUserDetails;
+
 /**
  * REST endpoints for the simulated checkout and a user's order history.
  */
@@ -35,13 +40,63 @@ public class CheckoutController {
                 .body(order);
     }
 
+    /**
+     * Retrieves past orders for the specified user.
+     * Only the account owner may access them.
+     */
     @GetMapping("/orders/{userId}")
-    public ResponseEntity<List<OrderDto>> getOrders(@PathVariable UUID userId) {
-        return ResponseEntity.ok(checkoutService.getOrders(userId));
+    public ResponseEntity<List<OrderDto>> getOrders(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal AmazinUserDetails currentUser) {
+
+        requireOwner(userId, currentUser);
+
+        return ResponseEntity.ok(
+                checkoutService.getOrderHistory(userId)
+        );
     }
 
+    /**
+     * Retrieves an individual order belonging to the current user.
+     */
     @GetMapping("/orders/{userId}/{orderId}")
-    public ResponseEntity<OrderDto> getOrder(@PathVariable UUID userId, @PathVariable UUID orderId) {
-        return ResponseEntity.ok(checkoutService.getOrder(userId, orderId));
+    public ResponseEntity<OrderDto> getOrder(
+            @PathVariable UUID userId,
+            @PathVariable UUID orderId,
+            @AuthenticationPrincipal AmazinUserDetails currentUser) {
+
+        requireOwner(userId, currentUser);
+
+        return ResponseEntity.ok(
+                checkoutService.getOrder(userId, orderId)
+        );
+    }
+
+
+    /**
+     * Retrieves the logged-in user's past orders.
+     */
+    @GetMapping("/orders/me")
+    public ResponseEntity<List<OrderDto>> getMyOrders(
+            @AuthenticationPrincipal AmazinUserDetails currentUser) {
+
+        return ResponseEntity.ok(
+                checkoutService.getOrderHistory(currentUser.getId())
+        );
+    }
+
+    /**
+     * Prevents users from retrieving another customer's orders.
+     */
+    private void requireOwner(
+            UUID userId,
+            AmazinUserDetails currentUser) {
+
+        if (!currentUser.getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You cannot access another user's orders"
+            );
+        }
     }
 }

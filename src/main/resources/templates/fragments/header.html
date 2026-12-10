@@ -1,21 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <header th:fragment="header" class="site-header">
     <a th:href="@{/}" class="logo">Amazin</a>
+
     <nav>
         <a th:href="@{/books}">All books</a>
+
+        <a th:if="${currentUser != null}"
+           th:href="@{/my-orders}">
+            My Orders
+        </a>
     </nav>
-    <label class="user-toggle">
-        <span>Logged in as</span>
-        <select id="user-select">
-            <option value="">Guest</option>
-        </select>
-    </label>
+
+    <!-- Logged in: greeting + logout. th:action adds the CSRF token Spring Security needs. -->
+    <div class="user-menu" th:if="${currentUser != null}">
+        <span>Hi, <strong th:text="${currentUser.firstName}">Alice</strong></span>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit">Log out</button>
+        </form>
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/admin/books}"
+           class="admin-link">
+            Admin
+        </a>
+    </div>
+
+    <!-- Logged out -->
+    <a th:unless="${currentUser != null}" th:href="@{/login}" class="login-link">Log in</a>
     <form th:action="@{/books/search}" method="get" class="search-form">
         <input type="text" name="q" th:value="${query}" placeholder="Search title or author">
         <button type="submit">Search</button>
     </form>
+
     <a id="cart-link" href="#" class="cart-icon" aria-label="My Cart" title="My Cart">
         <svg xmlns="http://www.w3.org/2000/svg"
              width="24"

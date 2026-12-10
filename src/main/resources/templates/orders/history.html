@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | Amazin</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/orders.css}">
+
+    <th:block th:replace="~{fragments/security :: meta}"></th:block>
+</head>
+
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container orders-container">
+
+    <section class="orders-header">
+        <h1>My Orders</h1>
+        <p>View your previous purchases and order details.</p>
+    </section>
+
+    <!-- Loading message -->
+    <div id="orders-loading" class="orders-message">
+        Loading your orders...
+    </div>
+
+    <!-- Error message -->
+    <div id="orders-error"
+         class="orders-message"
+         role="alert"
+         hidden>
+        Unable to load your orders.
+    </div>
+
+    <!-- Displayed when no previous orders exist -->
+    <section id="orders-empty" class="orders-empty" hidden>
+        <h2>No orders yet</h2>
+
+        <p>
+            You haven't placed any orders yet.
+        </p>
+
+        <a th:href="@{/books}" class="browse-button">
+            Browse Books
+        </a>
+    </section>
+
+    <!-- Previous orders displayed here -->
+    <section id="orders-list" class="orders-list" hidden>
+    </section>
+
+</main>
+
+<script th:src="@{/js/current-user.js}" defer></script>
+<script th:src="@{/js/orders.js}" defer></script>
+
+</body>
+</html>

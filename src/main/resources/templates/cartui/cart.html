@@ -8,6 +8,7 @@
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cart.css}">
+    <th:block th:replace="~{fragments/security :: meta}"></th:block>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -61,7 +62,7 @@
     <p>Amazin</p>
 </footer>
 
-<script th:src="@{/js/user-toggle.js}" defer></script>
+<script th:src="@{/js/current-user.js}" defer></script>
 <script th:src="@{/js/cart.js}" defer></script>
 </body>
 </html>
