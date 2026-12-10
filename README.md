@@ -109,7 +109,7 @@ Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 
 
 ### Database Schema
 
-![Database schema](docs/uml.png)
+![Database schema](docs/uml(milestone2).png)
 
 Generated using [PlantUML](https://www.plantuml.com/plantuml/uml/), Source: [`docs/database.puml`](docs/database.puml)
 
