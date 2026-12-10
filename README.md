@@ -4,14 +4,23 @@
 ### Azure deployment link
 https://4806bookstore-g4axbnebhdf5h5da.canadacentral-01.azurewebsites.net/
 
+## Using the app
+1. Open the home page and browse or search for books.
+2. Log in with one of the [sample accounts](#logging-in).
+3. Add books to your cart from the book list or detail page, then open the cart from the header.
+4. Check out to place the order; you'll land on the confirmation page.
+5. Use **My Orders** in the header to see your order history, and the recommendations panel for suggested books.
+6. Log in as `admin@amazin.com` and use the **Admin** button on the home page to manage the catalogue.
+
 ## Project Structure
 ```bash
 src/main/
    - java/                  # Program Root
       .../sysc4806project/  # Spring Code
+         - cache/           # Cache names, eviction helpers
+         - config/          # Two-level cache (Caffeine + Redis) setup
          - controller/      # REST Endpoints 
          - dto/             # Data Transfer Objects (FE <-> BE)
-         - exception/       # REST Exception handler
          - model/           # ORM Entity mappings
          - repository/      # ORM Repos Interfaces (to talk to db)
          - security/        # Spring Security: login, logged-in user
@@ -35,9 +44,23 @@ Enter the project folder
 cd SYSC4806_Project
 ```
 
-Build & Run the application
+Build & Run the application (H2 only, caching off)
 ```bash
 ./mvnw spring-boot:run
+```
+
+The app runs at http://localhost:8080.
+
+### Running with the Redis cache
+Start Redis with Docker Compose, then run the app with the `redis` profile:
+```bash
+docker compose up -d redis
+./mvnw spring-boot:run -Dspring-boot.run.profiles=redis
+```
+
+Or build and run both the app and Redis in containers:
+```bash
+docker compose --profile app up --build
 ```
 
 ## Logging in
@@ -58,46 +81,47 @@ Logged-out requests to `/api/**` return `401 Unauthorized`; pages like `/cart` r
 
 
 ## Project Status
-Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 2026-12-06.
+Summary of the [Kanban board](https://github.com/users/TASelwyn/projects) as of 2026-12-10. All tasks are complete.
 
 ### Todo
-| Issue | Task                 | Assignee      |
-|-------|----------------------|---------------|
-| #51   | Recommended Books UI | Kemal-Sogut   |
-| #52   | Admin page           | TASelwyn      |
-| #54   | Admin page UI        | CamGreer      |
-| #56   | Orders UI            | SamTouma8     |
+None
 
 ### In Progress
-| Issue | Task                                   | Assignee      |
-|-------|----------------------------------------|---------------|
-| #65   | Login page (replaces the user toggle)  | initishgrover |
+None
 
 ### Done
 (Sorted by issue ID, not completion milestone or workload)
 
-| Issue | Task                                                     | Assignee      | PR  |
-|-------|----------------------------------------------------------|---------------|-----|
-| #1    | Add initial Spring setup                                 | TASelwyn      | #2  |
-| #3    | Add Maven CI                                             | TASelwyn      | #4  |
-| #5    | Implement Book JPA entity                                | SamTouma8     | #11 |
-| #6    | Configure H2 database                                    | SamTouma8     | #12 |
-| #7    | Implement BookRepository                                 | SamTouma8     | #16 |
-| #8    | Populate sample book data                                | SamTouma8     | #17 |
-| #9    | Write repository and integration tests                   | SamTouma8     | #26 |
-| #10   | Document Database Schema                                 | TASelwyn      | #47 |
-| #13   | Azure deployment                                         | TASelwyn      | N/A |
-| #14   | Shopping cart logic                                      | TASelwyn      | #35 |
-| #15   | Checkout controllers/logic                               | Kemal-Sogut   | #41 |
-| #18   | Create Thymeleaf pages                                   | Kemal-Sogut   | #21 |
-| #22   | Book controller: list, search and detail endpoints       | initishgrover | #23 |
-| #29   | Database seeding and book retrieval across environments  | SamTouma8     | #17 |
-| #38   | User Toggle                                              | initishgrover | #39 |
-| #40   | Update documentation                                     | TASelwyn      | #47 |
-| #45   | Order Confirmation and Thank You Page                    | SamTouma8     | #46 |
-| #48   | Shopping cart UI                                         | CamGreer      | #42 |
-| #49   | Book Catalog Service                                     | CamGreer      | #24 |
-| #50   | Recommended Books (Jaccard similarity backend)           | initishgrover |     |
+| Issue | Task                                                    | Assignee      | PR  |
+|-------|---------------------------------------------------------|---------------|-----|
+| #1    | Add initial Spring setup                                | TASelwyn      | #2  |
+| #3    | Add Maven CI                                            | TASelwyn      | #4  |
+| #5    | Implement Book JPA entity                               | SamTouma8     | #11 |
+| #6    | Configure H2 database                                   | SamTouma8     | #12 |
+| #7    | Implement BookRepository                                | SamTouma8     | #16 |
+| #8    | Populate sample book data                               | SamTouma8     | #17 |
+| #9    | Write repository and integration tests                  | SamTouma8     | #26 |
+| #10   | Document Database Schema                                | TASelwyn      | #47 |
+| #13   | Azure deployment                                        | TASelwyn      | N/A |
+| #14   | Shopping cart logic                                     | TASelwyn      | #35 |
+| #15   | Checkout controllers/logic                              | Kemal-Sogut   | #41 |
+| #18   | Create Thymeleaf pages                                  | Kemal-Sogut   | #21 |
+| #22   | Book controller: list, search and detail endpoints      | initishgrover | #23 |
+| #29   | Database seeding and book retrieval across environments | SamTouma8     | #17 |
+| #38   | User Toggle                                             | initishgrover | #39 |
+| #40   | Update documentation                                    | TASelwyn      | #47 |
+| #45   | Order Confirmation and Thank You Page                   | SamTouma8     | #46 |
+| #48   | Shopping cart UI                                        | CamGreer      | #42 |
+| #49   | Book Catalog Service                                    | CamGreer      | #24 |
+| #50   | Recommended Books (Jaccard similarity backend)          | initishgrover | #64 |
+| #51   | Recommended Books UI                                    | Kemal-Sogut   | #73 |
+| #52   | Admin page                                              | TASelwyn      | #72 |
+| #54   | Admin page UI                                           | CamGreer      | #74 |
+| #55   | Update documentation                                    | Kemal-Sogut   | #77 |
+| #56   | Past Orders UI                                          | SamTouma8     | #71 |
+| #61   | Add docker compose support                              | TASelwyn      | #62 |
+| #65   | Login page (replaces the user toggle)                   | initishgrover | #66 |
+| #68   | Feature: two-level cache                                | initishgrover | #60 |
 
 ## Authors
 - Thomas Selwyn (101183163)
